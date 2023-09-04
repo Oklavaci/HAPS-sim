@@ -1,4 +1,4 @@
-function [hap_position_data, ue_position_data] = add_mobility(Hap,Ue, totalTime, dt, time_unit, get_visual)
+function [hap_position_data, ue_position_data] = add_mobility(Hap, Ue, totalTime, dt, time_unit, get_visual)
 % add_mobility Function to simulate mobility for High Altitude Platforms (HAPs) and User Equipment (UEs)
 % 
 % Syntax:
@@ -51,7 +51,7 @@ function [hap_position_data, ue_position_data] = add_mobility(Hap,Ue, totalTime,
         totalTime = totalTime/60;
         dt = dt/60;
         disp('time in minutes')
-        case 'sec'
+    case 'sec'
         totalTime = totalTime/3600;
         dt = dt/3600;
         disp('time in seconds')
@@ -59,27 +59,45 @@ function [hap_position_data, ue_position_data] = add_mobility(Hap,Ue, totalTime,
         disp('seconds (s), minutes (m) or hours (h)')
     end
 
-    numObjects = length([Hap.idx]); % number of HAPs
+    N_hap = length([Hap.idx]); % number of HAPs
     N_ue = length([Ue.idx]); % number of UEs
     numTimeSteps = floor(totalTime / dt);
 
+    % Constants and Initialization
+    hap_speeds = [Hap.velocity];
+    hap_directions = rand(N_hap, 1) * 2 * pi;   % For circular positioning
+    angular_velocity_hap = 2 * pi / totalTime;  % Angular velocity for HAPs
+    radius_km = 6;                              % Radius of the circular path for HAPs
+    hap_coverage_radius = 200;                  % in km
+    min_spacing_km = 100;                       % Minimum required spacing between two HAPS in km
+    coverage_radius_deg = hap_coverage_radius / 111.32; % Coverage radius converted to degrees
+    min_spacing_deg = min_spacing_km / 111.32;  % Convert to degrees
+
+    ue_speeds = [Ue.velocity];
+    ue_directions = rand(N_ue, 1) * 2 * pi;
+    ue_positions_lat = 36 + rand(N_ue, 1) * (42 - 36); 
+    ue_positions_lon = 26 + rand(N_ue, 1) * (35 - 26); 
+
+
     % Initialize matrices to store positions
-    hap_position_data = zeros(numObjects, numTimeSteps, 2);
+    hap_position_data = zeros(N_hap, numTimeSteps, 2);
     ue_position_data = zeros(N_ue, numTimeSteps, 2);
     
-    min_spacing_km = 200; % Minimum required spacing in km
-    min_spacing_deg = min_spacing_km / 111.32; % Convert to degrees
-    
+    % Pre allocate
+    hap_positions_lat = zeros(N_hap,1);
+    hap_positions_lon = zeros(N_hap,1);
+
     % Initialize the first HAP randomly
-    hap_positions_lat(1) = 30 + rand() * (60 - 30);
-    hap_positions_lon(1) = -10 + rand() * (40 + 10);
-    
-    for i = 2:numObjects
+    hap_positions_lat(1) = 36 + rand() * (42 - 36);
+    hap_positions_lon(1) = 26 + rand() * (35 - 26);
+
+    % Spacing of HAPS  
+    for i = 2:N_hap
         is_spaced = false;
         while ~is_spaced
             % Generate a new random position
-            temp_lat = 30 + rand() * (60 - 30);
-            temp_lon = -10 + rand() * (40 + 10);
+            temp_lat = 36 + rand() * (42 - 36);
+            temp_lon = 26 + rand() * (35 - 26);
     
             % Check distance to all other HAPs
             delta_lat = abs(hap_positions_lat(1:i-1) - temp_lat);
@@ -95,33 +113,19 @@ function [hap_position_data, ue_position_data] = add_mobility(Hap,Ue, totalTime,
         end
     end
 
-    hap_coverage_radius = 300; % in km
-    coverage_radius_deg = hap_coverage_radius / 111.32; % Coverage radius converted to degrees
-    hap_speeds = [Hap.velocity];
-    hap_directions = rand(numObjects, 1) * 2 * pi;
-
-    ue_positions_lat = 30 + rand(N_ue, 1) * (60 - 30); 
-    ue_positions_lon = -10 + rand(N_ue, 1) * (40 + 10); 
-    ue_speeds = [Ue.velocity];
-    ue_directions = rand(N_ue, 1) * 2 * pi;
-
     % Store initial positions
     hap_position_data(:, 1, 1) = hap_positions_lat;
     hap_position_data(:, 1, 2) = hap_positions_lon;
     ue_position_data(:, 1, 1) = ue_positions_lat;
     ue_position_data(:, 1, 2) = ue_positions_lon;
     
-    % Constants and Initialization
-    angular_velocity_hap = 2 * pi / totalTime; % Angular velocity for HAPs
-    radius_km = 6; % Radius of the circular path for HAPs
-    
-    % Update logic
+    %% UPDATE LOGIC
     for t = 2:numTimeSteps
         time = (t - 1) * dt;
         
         % Update HAP positions
         theta_hap = angular_velocity_hap * time;
-        for i = 1:numObjects
+        for i = 1:N_hap
             dlat_hap = (radius_km * cos(theta_hap + hap_directions(i))) / 111.32;
             dlon_hap = (radius_km * sin(theta_hap + hap_directions(i))) / (111.32 * cosd(hap_positions_lat(i)));
             
@@ -154,25 +158,20 @@ function [hap_position_data, ue_position_data] = add_mobility(Hap,Ue, totalTime,
             ue_position_data(i, t, 2) = new_lon_ue;
         end
     end
-    
-    % output reshaping
-    hap_position_data = permute(hap_position_data, [1 3 2]);
-    ue_position_data = permute(ue_position_data, [1 3 2]);
-
-
+   
     %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% VISUAL %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-    
+    %% VISUALIZATION
     if get_visual=='y'
         % Create figure and slider
         figure;
         hSlider = uicontrol('Style', 'slider', 'Min', 0, 'Max', totalTime, 'Value', 0, ...
                             'SliderStep', [dt/totalTime, 5*dt/totalTime], ... % Slider step size
                             'Units', 'normalized', 'Position', [0.1 0.01 0.8 0.05], ...
-                            'Callback', @(src, event) updatePlot(src, hap_position_data, ue_position_data, numObjects, N_ue, dt));
+                            'Callback', @(src, event) updatePlot(src, hap_position_data, ue_position_data, N_hap, N_ue, dt));
     
         
         % Set up the map axes for Europe
-        ax = axesm('mercator', 'MapLatLimit', [30 60], 'MapLonLimit', [-10 40]);
+        ax = axesm('mercator', 'MapLatLimit', [35 42], 'MapLonLimit', [25 36]);
         geoshow('landareas.shp', 'FaceColor', [0.5 0.7 0.5]); % Display land
         framem on; gridm on;
         title('HAP and UE Positions');
@@ -186,7 +185,7 @@ function [hap_position_data, ue_position_data] = add_mobility(Hap,Ue, totalTime,
         timeIndex = floor(slider.Value / dt) + 1;
         cla(ax,'reset'); % Clear the current axes and keep it
 
-        ax = axesm('mercator', 'MapLatLimit', [30 60], 'MapLonLimit', [-10 40]);
+        ax = axesm('mercator', 'MapLatLimit', [35 42], 'MapLonLimit', [25 36]);
         geoshow('landareas.shp', 'FaceColor', [0.5 0.7 0.5]);
         plabel; % Add parallel (latitude) labels
         mlabel; % Add meridian (longitude) labels
@@ -211,5 +210,7 @@ function [hap_position_data, ue_position_data] = add_mobility(Hap,Ue, totalTime,
         end
     end
 
-
+    % output reshaping
+    hap_position_data = permute(hap_position_data, [1 3 2]);
+    ue_position_data = permute(ue_position_data, [1 3 2]);
 end
