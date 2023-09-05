@@ -13,8 +13,8 @@ clear;
 % -96 dBm to -120 dBm	Fair to Poor	Reliable data speeds may be attained, but marginal data with drop-outs is possible
 % <= -120 dBm	        No Signal	Disconnection
 
-N_hap = 20;
-N_ue = 1000;
+N_hap = 15;
+N_ue = 4000;
 totalTime = 4; % h,min,sec indicate it when necessary in below functions
 dt = 0.2; % time step
 totalTimeSteps = totalTime/dt;
@@ -69,39 +69,20 @@ ue_velocity = [Ue.velocity];
 % Pass Channel Model and get RSRP values experienced by UEs at eachg time step
 RSRP = ch2rsrp(hap_positionData, ue_positionData, "urban");
 
-[scaledRSRP,exit_mean,enter_mean] = add_swing2(hap_positionData, ue_positionData, RSRP, 99452);
+[distance_mat, swing_angle_mat] = add_swing(hap_positionData, ue_positionData);
 
-fin_RSRP=RSRP;
-fin_scaled_RSRP=scaledRSRP;
-connection = exit_mean + enter_mean
 %%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 RSRP(RSRP < -120) = -inf;
-scaledRSRP(scaledRSRP < -120) = -inf;
 
-HandoverFree = ones(size(RSRP, 1), size(RSRP, 2), size(RSRP, 3));
-[~,k] = handover_proc(RSRP, -100);
-[~,m] = handover_proc(scaledRSRP, -100);
-cnt(i)=k;
-cnt_sw(i)=m;
+zone_radius = 200000;
+
+[~, nsw_cnt, nsw_discnt] = handover_proc(RSRP, -100);
+[~, sw_cnt, sw_discnt] = handover_proc(RSRP, -100, swing_angle_mat, distance_mat, zone_radius);
+
 
 max(max(max(RSRP)))
-max(max(max(scaledRSRP)))
-no_swing=mean(cnt)
-w_swing=mean(cnt_sw)
 
-% Find indices where RSRP values are finite
-finiteInd = isfinite(RSRP);
-% Extract the finite RSRP values
-finiteRSRP = RSRP(finiteInd);
-% Calculate the standard deviation
-stdRSRP = std(finiteRSRP);
-% Find indices where RSRP values are finite
-finiteInd = isfinite(scaledRSRP);
-% Extract the finite RSRP values
-finiteRSRP = scaledRSRP(finiteInd);
-% Calculate the standard deviation
-stdScaled = std(finiteRSRP);
 %%%%%%%%%%%%%%%%%%%%%%%%%
 
 
@@ -112,9 +93,11 @@ stdScaled = std(finiteRSRP);
 valid_RSRP_values = RSRP(RSRP ~= -inf);
 avg_RSRP = mean(valid_RSRP_values);
 
-handover_count = sum(cnt_sw);
-hoRate = handover_count/totalTimeSteps;
+handover_count = sum(sw_cnt);
 
+fprintf('zone_radius: %f meters\n', zone_radius);
+fprintf('avg handover: %f \n', zone_radius);
+fprintf('Optimized coverage_radius: %f meters\n', zone_radius);
 
 
 
@@ -126,9 +109,7 @@ hoRate = handover_count/totalTimeSteps;
 ue_index = randi([1 N_ue]);
 figure;
 stem(squeeze(max(RSRP(:,ue_index,:))));
-hold on;
-stem(squeeze(max(scaledRSRP(:,ue_index,:))));
-legend('RSRP','scaledRSRP');
+legend('RSRP');
 title('RSRP for Single UE over Time');
 xlabel('Time Step');
 ylabel('RSRP (dBm)');

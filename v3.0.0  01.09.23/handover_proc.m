@@ -1,7 +1,5 @@
-function [handover_connections, cnt]= handover_proc(RSRP, threshold, HandoverFree)
-    if nargin < 2
-        HandoverFree = ones(size(RSRP, 1), size(RSRP, 2), size(RSRP, 3));
-    end
+function [handover_connections, cnt]= handover_proc(RSRP, threshold)
+
     cnt=0;
     numHap = size(RSRP, 1);
     numUe = size(RSRP, 2);

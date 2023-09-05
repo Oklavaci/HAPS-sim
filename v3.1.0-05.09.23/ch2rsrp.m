@@ -1,4 +1,40 @@
 function RSRP = ch2rsrp(hap_positionData, ue_positionData, deployment)
+%CH2RSRP Calculate the Reference Signal Received Power (RSRP) for a network with HAPs and UEs.
+%
+% Parameters:
+%   hap_positionData: Nx2xT array
+%       Position data of N High Altitude Platforms (HAPs) over T time steps.
+%       Each row is of the form [latitude, longitude].
+%
+%   ue_positionData: Mx2xT array
+%       Position data of M User Equipments (UEs) over T time steps.
+%       Each row is of the form [latitude, longitude].
+%
+%   deployment: String
+%       Type of deployment environment. Options are 'urban', 'suburban', 'rural'.
+%
+% Output:
+%   RSRP: NxMxT array
+%       Reference Signal Received Power between each HAP and UE at each time step.
+%       Dimension N is the number of HAPs, M is the number of UEs, and T is the number of time steps.
+%
+% Description:
+%   The function calculates RSRP based on various parameters including the HAP's and UE's position,
+%   deployment environment, path loss model, and other factors such as frequency, power, and antenna gain.
+%   It uses probabilistic methods to determine Line-of-Sight (LOS) or Non-Line-of-Sight (NLOS) conditions.
+%   The RSRP is calculated for each pair of HAP and UE for every time step.
+%
+% Example:
+%   hap_positionData = rand(5,3,10); % 5 HAPs, 10 time steps
+%   ue_positionData = rand(10,2,10); % 10 UEs, 10 time steps
+%   deployment = 'urban';
+%   RSRP = ch2rsrp(hap_positionData, ue_positionData, deployment);
+%
+% Notes:
+%   - Units are in dBm for power and GHz for frequency.
+%   - The function checks for the maximum communication distance, setting RSRP to -inf if exceeded.
+%
+% See also: OTHER_RELATED_FUNCTIONS
 
     % Constants
     fc = 2.1; % Downlink GHz
@@ -14,7 +50,7 @@ function RSRP = ch2rsrp(hap_positionData, ue_positionData, deployment)
     R = 6371e3;
     max_communication_distance = 352; %in km
 
-        %%%%%% For SINR & SNR Calculations %%%%%%
+        %%%%%% For SNR & SINR Calculations %%%%%%
         fc_UL = 1.8; % Uplink GHz
         BS_noise_figure = 5; % dB
         UE_Tx_power = 23; % dBm
@@ -59,8 +95,13 @@ function RSRP = ch2rsrp(hap_positionData, ue_positionData, deployment)
                 switch deployment
                     case 'urban' 
                          dv = hv_urban / sin(alpha);
+                         LOS_prob = 0.282;
                     case 'suburban'
                          dv = hv_suburban / sin(alpha);
+                         LOS_prob = 0.4;
+                    case 'rural'
+                         dv = 1 / sin(alpha);
+                         LOS_prob = 0.7;
                     otherwise
                         disp('urban, suburban, rural')
                 end
@@ -74,8 +115,7 @@ function RSRP = ch2rsrp(hap_positionData, ue_positionData, deployment)
                 FSPL = 32.45 + 20*log10(fc) + 20*log10(d);
   
                 % Calculate path loss using given model
-                PL = FSPL + 10 * (n - 2) * log10(dv);
-                
+                PL = FSPL + 10 * (n - 2) * log10(dv);              
                 %PL = FSPL + 10 * (n - 2) * log10(dv) - 10 * n * log10(sin(alpha));
 
                 % Calculate RSRP by considering the transmitting power and subtracting path loss

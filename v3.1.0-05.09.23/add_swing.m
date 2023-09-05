@@ -1,30 +1,33 @@
+function [distance_mat, swing_angle_mat,hap_positionData] = add_swing(hap_positionData, ue_positionData)
 R_earth = 6371e3; % Earth radius in meters
 deg2rad = @(deg) deg * (pi / 180);
 
 hap_height = 20000;  % Height in meters
-beam_angle = 80;  % Original beam angle in degrees
-t_steps = size(RSRP, 3);
+t_steps = size(hap_positionData, 3);
 N_hap = size(hap_positionData, 1);
 N_ue = size(ue_positionData, 1);
 
-scaled_RSRP = RSRP;
-coverage_radius = 200000;  % 200 km in meters
+swing_angle_mat = zeros(N_hap, t_steps);
 
-% Initialize state and counters for each UE for each HAP
-ue_state = zeros(N_hap, N_ue);
-enter_count = zeros(N_hap, N_ue);
-exit_count = zeros(N_hap, N_ue);
+distance_mat = zeros(N_hap, N_ue, t_steps);  % Initialize a 3D matrix to store distances
+
 
 for t = 1:t_steps
     for h = 1:N_hap
         azimuth = 20 * rand();
         swing_angle = 15 * (rand() - 0.5);
-        
+
+        % Store the swing_angle in the swing_angle_matrix
+        swing_angle_mat(h, t) = swing_angle;
+
         azimuth_rad = deg2rad(azimuth);
         swing_rad = deg2rad(swing_angle);
         
         hap_lat = hap_positionData(h, 1, t) + hap_height * tan(swing_rad) * cos(azimuth_rad) / R_earth;
         hap_lon = hap_positionData(h, 2, t) + hap_height * tan(swing_rad) * sin(azimuth_rad) / R_earth;
+
+        hap_positionData(h, 1, t) = hap_positionData(h, 1, t) + hap_height * tan(swing_rad) * cos(azimuth_rad) / R_earth;
+        hap_positionData(h, 2, t) = hap_positionData(h, 2, t) + hap_height * tan(swing_rad) * sin(azimuth_rad) / R_earth;
         
         for n = 1:N_ue
             user_lat = ue_positionData(n, 1, t);
@@ -38,27 +41,12 @@ for t = 1:t_steps
             ground_distance = R_earth * c;
             
             distance = sqrt(ground_distance.^2 + hap_height^2);
-            
-            if distance <= coverage_radius
-                scaled_RSRP(h, n, t) = RSRP(h, n, t);
-                
-                if ground_distance <= coverage_radius && ue_state(h, n) == 0
-                    enter_count(h, n) = enter_count(h, n) + 1;
-                    ue_state(h, n) = 1;
-                end
-            else
-                scaled_RSRP(h, n, t) = -inf;
-                
-                if ground_distance > coverage_radius && ue_state(h, n) == 1
-                    exit_count(h, n) = exit_count(h, n) + 1;
-                    ue_state(h, n) = 0;
-                end
-            end
-            
+            % Store the distance in the distance_matrix
+            distance_mat(h, n, t) = distance;
+
         end
-            total_enters_for_hap(h) = sum(enter_count(h, :));
-            total_exits_for_hap(h) = sum(exit_count(h, ));
     end
 end
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-
+end

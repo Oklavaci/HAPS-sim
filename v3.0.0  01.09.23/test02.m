@@ -79,7 +79,7 @@ connection = exit_mean + enter_mean
 RSRP(RSRP < -120) = -inf;
 scaledRSRP(scaledRSRP < -120) = -inf;
 
-HandoverFree = ones(size(RSRP, 1), size(RSRP, 2), size(RSRP, 3));
+
 [~,k] = handover_proc(RSRP, -100);
 [~,m] = handover_proc(scaledRSRP, -100);
 cnt(i)=k;
