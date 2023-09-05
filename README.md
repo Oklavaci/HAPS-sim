@@ -19,7 +19,9 @@ includes swing angle
 
 3. Albagory, Y., Nofal, M. & Ghoneim, A. Handover Performance of Unstable-Yaw Stratospheric High-Altitude Stations. Wireless Pers Commun 84, 2651–2663 (2015). https://doi.org/10.1007/s11277-015-2758-7
 
-4. X. Wang, L. Li and W. Zhou, "The Effect of HAPS Unstable Movement on Handover Performance," 2019 28th Wireless and Optical Communications Conference (WOCC), Beijing, China, 2019, pp. 1-5, doi: 10.1109/WOCC.2019.8770576.
+4. P. He, N. Cheng and J. Cui, "Handover performance analysis of cellular communication system from high altitude platform in the swing state," 2016 IEEE International Conference on Signal and Image Processing (ICSIP), Beijing, China, 2016, pp. 407-411, doi: 10.1109/SIPROCESS.2016.7888294.
+
+5. X. Wang, L. Li and W. Zhou, "The Effect of HAPS Unstable Movement on Handover Performance," 2019 28th Wireless and Optical Communications Conference (WOCC), Beijing, China, 2019, pp. 1-5, doi: 10.1109/WOCC.2019.8770576.
 
 ## HANDOVER PROCEDURE 
 
