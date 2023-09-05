@@ -17,7 +17,9 @@ includes swing angle
 
 2. F. Dong, H. Han, X. Gong, J. Wang and H. Li, "A Constellation Design Methodology Based on QoS and User Demand in High-Altitude Platform Broadband Networks," in IEEE Transactions on Multimedia, vol. 18, no. 12, pp. 2384-2397, Dec. 2016, doi: 10.1109/TMM.2016.2595260.
 
-3. X. Wang, L. Li and W. Zhou, "The Effect of HAPS Unstable Movement on Handover Performance," 2019 28th Wireless and Optical Communications Conference (WOCC), Beijing, China, 2019, pp. 1-5, doi: 10.1109/WOCC.2019.8770576.
+3. Albagory, Y., Nofal, M. & Ghoneim, A. Handover Performance of Unstable-Yaw Stratospheric High-Altitude Stations. Wireless Pers Commun 84, 2651–2663 (2015). https://doi.org/10.1007/s11277-015-2758-7
+
+4. X. Wang, L. Li and W. Zhou, "The Effect of HAPS Unstable Movement on Handover Performance," 2019 28th Wireless and Optical Communications Conference (WOCC), Beijing, China, 2019, pp. 1-5, doi: 10.1109/WOCC.2019.8770576.
 
 ## HANDOVER PROCEDURE 
 
